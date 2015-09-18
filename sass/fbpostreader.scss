@@ -1,0 +1,50 @@
+/* fbpostreader CSS */
+._fb_posts 
+{
+  height: 450px;
+  padding: 5px 0 0 0;
+  overflow-y: scroll;
+  border: solid 1px #cde;
+
+  ._post_row
+  {
+    padding: 5px 10px;
+    clear: both;
+    display: table;
+
+    ._row_picture
+    {
+      display: table-cell;
+      vertical-align: top;
+      margin: 0 10px 0 0;
+      width: 132px;
+      text-align: center;
+
+      img
+      {
+        font-size: 0;
+        border: solid 1px #03a;
+      }
+    }
+
+    ._row_message
+    {
+      display: table-cell;
+      vertical-align: top;
+      padding: 0 0 0 10px;
+    }
+
+    ._row_date
+    {
+      color: #aaa;
+      display: block;
+    }
+  }
+
+  ._read_more
+  {
+    text-align: center;
+    padding: 10px;
+    background: #eee;
+  }
+}

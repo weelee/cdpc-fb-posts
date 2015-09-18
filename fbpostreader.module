@@ -1,0 +1,184 @@
+<?php
+
+DEFINE ('FBPOSTREADER_DEFAULT_PAGE_URL', "https://www.facebook.com/cdpchurch");
+DEFINE ('FBPOSTREADER_DEFAULT_PAGE_ID', "88820089212");
+DEFINE ('FBPOSTREADER_DEFAULT_ACCESS_TOKEN', "CAAHAhWolPPwBAMRuEnop8ZCi2uuDC67ZClBM9Fx3RbwvuQdxSzQKHVfn4f8oJZAaLxQf4PrOmAtUJtQcB3iuNY6L3UnDWXYy0b2JBzNDnfbjXm4xOKccXfU1QV2ti9Oxs2MwKBcdk454ipRlGXnMrkoEH6Tjk2vzLz3rKGYoZARCXVeQhxlpIH0wPePwyh3KA5xBqMUCfQZDZD");
+DEFINE ('FBPOSTREADER_DEFAULT_QUERY_FIELDS', "id,link,message,picture");
+DEFINE ('FBPOSTREADER_DEFAULT_POST_LIMIT', "15");
+
+function fbpostreader_perm ()
+{
+  return array ('access content', 'administer fbpostreader settings');
+}
+
+function fbpostreader_menu ()
+{
+  $items = array ();
+  $items['admin/settings/fbpostreader'] = array (
+    'title' => t ('Facebook Post Reader configuration'),
+    'description' => t ('Set up the Facebook Post Reader'),
+    'page callback' => "drupal_get_form",
+    'page arguments' => array ('fbpostreader_admin'),
+    'access arguments' => array ('administer fbpostreader settings'),
+    'type' => MENU_NORMAL_ITEM,
+  );
+
+  return $items;
+}
+
+function fbpostreader_admin ()
+{
+  $form = array ();
+
+  $form['fbpage_url'] = array (
+    '#type' => 'textfield',
+    '#title' => 'Facebook Page URL',
+    '#default_value' => variable_get ('fbpage_url', FBPOSTREADER_DEFAULT_PAGE_URL),
+    '#description' => t ('The URL of the Facebook page'),
+    '#required' => TRUE,
+  );
+
+  $form['fbpage_postcount'] = array (
+    '#type' => 'textfield',
+    '#title' => 'Posts to display',
+    '#default_value' => variable_get ('fbpage_postcount', FBPOSTREADER_DEFAULT_POST_LIMIT),
+    '#description' => t ('Number of posts to list'),
+    '#required' => TRUE,
+  );
+
+  $form['fbpage_id'] = array (
+    '#type' => 'textfield',
+    '#title' => 'Facebook Page ID',
+    '#default_value' => variable_get ('fbpage_id', FBPOSTREADER_DEFAULT_PAGE_ID),
+    '#description' => t ('The ID of the Facebook page'),
+    '#required' => TRUE,
+  );
+
+  $form['fbpage_accesstoken'] = array (
+    '#type' => 'textarea',
+    '#title' => 'Access Token',
+    '#default_value' => variable_get ('fbpage_accesstoken', FBPOSTREADER_DEFAULT_ACCESS_TOKEN),
+    '#description' => t ('The permanent access token for the Facebook page'),
+    '#required' => TRUE,
+  );
+
+  /*
+  $form['fbpage_fields'] = array (
+    '#type' => 'textfield',
+    '#title' => 'Query Fields',
+    '#default_value' => variable_get ('fbpage_fields', FBPOSTREADER_DEFAULT_QUERY_FIELDS),
+    '#description' => t ('Comma-separated fields to query'),
+  );
+  */
+
+  return system_settings_form ($form);
+}
+
+function _fbpostreader_get_url ()
+{
+  $page_id = variable_get ('fbpage_id', FBPOSTREADER_DEFAULT_PAGE_ID);
+  $access_token = variable_get ('fbpage_accesstoken', FBPOSTREADER_DEFAULT_ACCESS_TOKEN);
+  $limit = variable_get ('fbpage_postcount', FBPOSTREADER_DEFAULT_POST_LIMIT);
+  $query_fields = FBPOSTREADER_DEFAULT_QUERY_FIELDS;
+  if ($page_id === NULL || $access_token === NULL)
+  {
+    return FALSE;
+  }
+
+  $url = 'https://graph.facebook.com/' . $page_id . '/posts/?access_token=' . $access_token . '&limit=' . $limit;
+  if ($query_fields != '')
+  {
+    $url .= '&fields=' . $query_fields;
+  }
+
+  return $url;
+}
+
+function _fbpostreader_json_to_arr ($url)
+{
+  $content = file_get_contents ($url);
+
+  if ($content !== FALSE)
+  {
+    return json_decode ($content, true);
+  }
+  else
+  {
+    return FALSE;
+  }
+}
+
+function _fbpostreader_format_datetime ($input, $format = "Y m d H:i:s")
+{
+  $time = strtotime ($input);
+  $formatted = date ($format, $time);
+
+  return $formatted;
+}
+
+function _fbpostreader_get_block_content ()
+{
+  $url = _fbpostreader_get_url ();
+  if ($url === FALSE)
+  {
+    return FALSE;
+  }
+  
+  $response_array = _fbpostreader_json_to_arr ($url);
+
+  if ($response_array === FALSE || $response_array === NULL)
+  {
+    return;
+  }
+
+  $page_url = variable_get ('fbpage_url', FBPOSTREADER_DEFAULT_PAGE_URL);
+
+  if (count ($response_array['data']) > 0)
+  {
+    $block_content = '<div class="_fb_posts">';
+    foreach ($response_array['data'] as $row)
+    {
+      $block_content .= '<div class="_post_row">';
+      $block_content .= '<div class="_row_picture"><a href="' . $row['link'] . '" target="_blank">';
+      $block_content .= '<img src="' . $row['picture'] . '" />';
+      $block_content .= '</a></div>';
+      $block_content .= '<div class="_row_message"><span>' . $row['message'] . '</span>';
+      $block_content .= '<span class="_row_date">' . _fbpostreader_format_datetime ($row['created_time'], "Y-M-d H:i:s") . '</span></div>';
+      $block_content .= '</div>';
+    }
+
+    $block_content .= '<div class="_read_more">';
+    $block_content .= l (t ('More posts'), $page_url, array ('attributes' => array ('target' => '_blank')));
+    $block_content .= '</div>';
+    $block_content .= '</div>';
+  }
+
+  $block['subject'] = l (t ('Facebook'), $page_url, array ('attributes' => array ('target' => '_blank')));
+  $block['content'] = $block_content;
+  drupal_add_css (drupal_get_path ('module', 'fbpostreader') . '/stylesheets/fbpostreader.css');
+  return $block;
+}
+
+function fbpostreader_block ($op = 'list', $delta = 0, $edit = array ())
+{
+  $block = array ();
+
+  switch ($op)
+  {
+    case 'list':
+      $block[0]['info'] = t ('Facebook Post Reader');
+      break;
+
+    case 'view':
+      $block = _fbpostreader_get_block_content ();
+      break;
+
+    case 'save':
+      break;
+
+    case 'configure':
+      break;
+  }
+
+  return $block;
+}

@@ -1,0 +1,4 @@
+name = Facebook Post Reader
+description = Displays posts from a Facebook Page
+core = 6.x
+package = Facebook
