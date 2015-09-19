@@ -82,6 +82,7 @@ function _fbpostreader_get_url ()
   $query_fields = FBPOSTREADER_DEFAULT_QUERY_FIELDS;
   if ($page_id === NULL || $access_token === NULL)
   {
+    watchdog ('fbpostreader', "Invalid URL", NULL, WATCHDOG_NOTICE);
     return FALSE;
   }
 
@@ -104,6 +105,7 @@ function _fbpostreader_json_to_arr ($url)
   }
   else
   {
+    watchdog ('fbpostreader', "Empty content", NULL, WATCHDOG_NOTICE);
     return FALSE;
   }
 }
