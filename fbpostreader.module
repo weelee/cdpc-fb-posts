@@ -95,9 +95,29 @@ function _fbpostreader_get_url ()
   return $url;
 }
 
+function _fbpostreader_curl_get ($url)
+{
+  // Get cURL resource
+  $curl = curl_init ();
+
+  // Set some options - we are passing in a useragent too here
+  curl_setopt_array ($curl, array (
+      CURLOPT_RETURNTRANSFER => 1,
+      CURLOPT_URL => $url,
+  ));
+
+  // Send the request & save response to $resp
+  $resp = curl_exec ($curl);
+
+  // Close request to clear up some resources
+  curl_close ($curl);
+
+  return $resp;
+}
+
 function _fbpostreader_json_to_arr ($url)
 {
-  $content = file_get_contents ($url);
+  $content = _fbpostreader_curl_get ($url);
 
   if ($content !== FALSE)
   {
