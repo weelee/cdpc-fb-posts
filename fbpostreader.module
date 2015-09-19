@@ -143,7 +143,7 @@ function _fbpostreader_get_block_content ()
       $block_content .= '<img src="' . $row['picture'] . '" />';
       $block_content .= '</a></div>';
       $block_content .= '<div class="_row_message"><span>' . $row['message'] . '</span>';
-      $block_content .= '<span class="_row_date">' . _fbpostreader_format_datetime ($row['created_time'], "Y-M-d H:i:s") . '</span></div>';
+      $block_content .= '<span class="_row_date">' . _fbpostreader_format_datetime ($row['created_time'], "Y M d H:i:s") . '</span></div>';
       $block_content .= '</div>';
     }
 

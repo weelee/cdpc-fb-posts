@@ -1,18 +1,18 @@
 /* fbpostreader CSS */
-/* line 2, ../sass/fbpostreader.scss */
+/* line 37, ../sass/fbpostreader.scss */
 ._fb_posts {
   height: 450px;
   padding: 5px 0 0 0;
   overflow-y: scroll;
   border: solid 1px #cde;
 }
-/* line 9, ../sass/fbpostreader.scss */
+/* line 44, ../sass/fbpostreader.scss */
 ._fb_posts ._post_row {
   padding: 5px 10px;
   clear: both;
   display: table;
 }
-/* line 15, ../sass/fbpostreader.scss */
+/* line 50, ../sass/fbpostreader.scss */
 ._fb_posts ._post_row ._row_picture {
   display: table-cell;
   vertical-align: top;
@@ -20,23 +20,31 @@
   width: 132px;
   text-align: center;
 }
-/* line 23, ../sass/fbpostreader.scss */
+@media only screen and (max-width: 767px) {
+  /* line 50, ../sass/fbpostreader.scss */
+  ._fb_posts ._post_row ._row_picture {
+    width: 64px;
+    min-width: 64px;
+  }
+}
+/* line 64, ../sass/fbpostreader.scss */
 ._fb_posts ._post_row ._row_picture img {
   font-size: 0;
   border: solid 1px #03a;
 }
-/* line 30, ../sass/fbpostreader.scss */
+/* line 72, ../sass/fbpostreader.scss */
 ._fb_posts ._post_row ._row_message {
   display: table-cell;
   vertical-align: top;
-  padding: 0 0 0 10px;
+  padding: 0 0 0 20px;
 }
-/* line 37, ../sass/fbpostreader.scss */
+/* line 80, ../sass/fbpostreader.scss */
 ._fb_posts ._post_row ._row_date {
   color: #aaa;
   display: block;
+  margin: 10px 0 0 0;
 }
-/* line 44, ../sass/fbpostreader.scss */
+/* line 88, ../sass/fbpostreader.scss */
 ._fb_posts ._read_more {
   text-align: center;
   padding: 10px;
