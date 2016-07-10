@@ -86,7 +86,7 @@ function _fbpostreader_get_url ()
     return FALSE;
   }
 
-  $url = 'https://graph.facebook.com/' . $page_id . '/posts/?access_token=' . $access_token . '&limit=' . $limit;
+  $url = 'https://graph.facebook.com/v2.6/' . $page_id . '/posts/?access_token=' . $access_token . '&limit=' . $limit;
   if ($query_fields != '')
   {
     $url .= '&fields=' . $query_fields;
